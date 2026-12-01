@@ -74,9 +74,29 @@ cd sweety-blood-glucose-tracker
 
 Create a PostgreSQL database named `sweety`.
 
-Execute the database schema SQL to create the required `users` and `glucose_readings` tables and indexes.
+Execute the SQL schema file to create the required tables, constraints, and indexes:
+
+```bash
+psql -U your_postgres_username -d sweety -f database/schema.sql
 
 ### 3. Backend Setup
+
+### Backend Environment Variables
+
+The `server/.env` file should contain:
+
+```env
+PORT=5000
+CLIENT_URL=http://localhost:5173
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=sweety
+DB_USER=your_postgres_username
+DB_PASSWORD=your_postgres_password
+
+JWT_SECRET=your_long_random_secret
+JWT_EXPIRES_IN=1d
 
 Navigate to the server directory:
 
@@ -94,6 +114,16 @@ npm run dev
 ```
 
 The backend runs at `http://localhost:5000`.
+
+Add a testing section:
+
+```markdown
+## Running Tests
+
+From the `server` directory, run:
+
+```bash
+npm test
 
 ### 4. Frontend Setup
 

@@ -7,6 +7,7 @@ import {
   getMonthToDateReport,
   getPreviousMonthReport,
 } from "../services/report.service";
+import MonthlyGlucoseChart from "../components/MonthlyGlucoseChart";
 
 const Dashboard = () => {
   const [readings, setReadings] = useState([]);
@@ -295,6 +296,11 @@ const Dashboard = () => {
             </div>
           )}
         </section>
+
+        <MonthlyGlucoseChart
+          readings={readings}
+          selectedDate={selectedDate}
+        />
 
 
         <ReadingForm
