@@ -2,8 +2,18 @@ import jwt from "jsonwebtoken";
 
 export const authenticateUser = (req, res, next) => {
   try {
-    // 1. Read JWT from HttpOnly cookie
-    const token = req.cookies.token;
+    const secret = process.env.JWT_SECRET;
+
+    if (!secret) {
+      console.error("JWT_SECRET is not configured.");
+
+      return res.status(500).json({
+        success: false,
+        message: "Authentication service is not configured.",
+      });
+    }
+
+    const token = req.cookies?.token;
 
     if (!token) {
       return res.status(401).json({
@@ -12,15 +22,19 @@ export const authenticateUser = (req, res, next) => {
       });
     }
 
-    // 2. Verify the token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, secret);
 
-    // 3. Attach authenticated user's ID to request
+    if (!decoded.userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authentication token.",
+      });
+    }
+
     req.user = {
       id: decoded.userId,
     };
 
-    // 4. Allow request to continue
     next();
   } catch (error) {
     return res.status(401).json({

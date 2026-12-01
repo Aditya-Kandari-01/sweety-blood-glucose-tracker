@@ -183,6 +183,27 @@ const Dashboard = () => {
               </div>
             </div>
           )}
+           {/* Daily readings */}
+          {!reportLoading && !reportError && dailyReport && (
+            <div className="daily-readings">
+              <h3>Readings for {selectedDate}</h3>
+
+              {!dailyReport.readings?.length ? (
+                <p>No readings recorded for this date yet.</p>
+              ) : (
+                <div className="readings-list">
+                  {dailyReport.readings.map((reading) => (
+                    <div className="reading-item" key={reading.id}>
+                      <div>
+                        <h3>{reading.time_slot}</h3>
+                      </div>
+                      <strong>{reading.value} mg/dL</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         <section className="monthly-reports">
