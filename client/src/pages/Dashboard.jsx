@@ -36,15 +36,6 @@ const Dashboard = () => {
 
   const [selectedDate, setSelectedDate] = useState(getToday());
 
-  
-  const refreshDashboard = async () => {
-    await Promise.all([
-      fetchReadings(),
-      fetchDailyReport(selectedDate),
-      fetchMonthlyReports(selectedDate),
-    ]);
-  };
-
   const fetchReadings = async () => {
     try {
       setError("");
@@ -71,31 +62,6 @@ const Dashboard = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this glucose reading?",
-    );
-
-    if (!confirmed) return;
-
-    try {
-      await deleteReading(id);
-      await refreshDashboard();
-    } catch (error) {
-      setError(error.message);
-    }
-  };
-
-  const handleEdit = (reading) => {
-    setEditingReading(reading);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleCancelEdit = () => {
-    setEditingReading(null);
-  };
-
-
   const fetchMonthlyReports = async (date) => {
     try {
       setMonthlyReportError("");
@@ -116,6 +82,53 @@ const Dashboard = () => {
     }
   };
 
+  const refreshDashboard = async () => {
+    await Promise.all([
+      fetchReadings(),
+      fetchDailyReport(selectedDate),
+      fetchMonthlyReports(selectedDate),
+    ]);
+  };
+
+  const handleEdit = (reading) => {
+    setEditingReading(reading);
+    document.getElementById("reading-form")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  const handleAddReading = () => {
+    setEditingReading(null);
+    document.getElementById("reading-form")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingReading(null);
+  };
+
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this glucose reading?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteReading(id);
+
+      if (editingReading?.id === id) {
+        setEditingReading(null);
+      }
+
+      await refreshDashboard();
+    } catch (error) {
+      setError(error.message);
+    }
+  };
 
   useEffect(() => {
     fetchReadings();
@@ -131,14 +144,17 @@ const Dashboard = () => {
       <Navbar />
 
       <main className="dashboard-content">
+        {/* Daily Overview */}
         <section className="dashboard-overview">
           <h2>
             {selectedDate === getToday()
               ? "Today's Overview"
               : `Overview for ${selectedDate}`}
           </h2>
+
           <div className="report-date-selector">
             <label htmlFor="report-date">Select Date</label>
+
             <input
               type="date"
               id="report-date"
@@ -150,7 +166,9 @@ const Dashboard = () => {
 
           {reportLoading && <p>Loading statistics...</p>}
 
-          {reportError && <p className="error-message">{reportError}</p>}
+          {reportError && (
+            <p className="error-message">{reportError}</p>
+          )}
 
           {!reportLoading && !reportError && dailyReport && (
             <div className="statistics-grid">
@@ -184,7 +202,8 @@ const Dashboard = () => {
               </div>
             </div>
           )}
-           {/* Daily readings */}
+
+          {/* Daily Readings */}
           {!reportLoading && !reportError && dailyReport && (
             <div className="daily-readings">
               <h3>Readings for {selectedDate}</h3>
@@ -198,6 +217,7 @@ const Dashboard = () => {
                       <div>
                         <h3>{reading.time_slot}</h3>
                       </div>
+
                       <strong>{reading.value} mg/dL</strong>
                     </div>
                   ))}
@@ -207,10 +227,13 @@ const Dashboard = () => {
           )}
         </section>
 
+        {/* Monthly Reports */}
         <section className="monthly-reports">
           <h2>Monthly Reports</h2>
 
-          {monthlyReportLoading && <p>Loading monthly reports...</p>}
+          {monthlyReportLoading && (
+            <p>Loading monthly reports...</p>
+          )}
 
           {monthlyReportError && (
             <p className="error-message">{monthlyReportError}</p>
@@ -218,7 +241,7 @@ const Dashboard = () => {
 
           {!monthlyReportLoading && !monthlyReportError && (
             <div className="monthly-reports-grid">
-              {/* Month-to-date report */}
+              {/* Month-to-date Report */}
               <div className="monthly-report-card">
                 <h3>Month to Date</h3>
 
@@ -256,7 +279,7 @@ const Dashboard = () => {
                 </div>
               </div>
 
-              {/* Previous month report */}
+              {/* Previous Month Report */}
               <div className="monthly-report-card">
                 <h3>Previous Month</h3>
 
@@ -297,19 +320,21 @@ const Dashboard = () => {
           )}
         </section>
 
+        {/* Monthly Glucose Chart */}
         <MonthlyGlucoseChart
           readings={readings}
           selectedDate={selectedDate}
         />
 
-
+        {/* Add Glucose Reading */}
         <ReadingForm
           onReadingAdded={refreshDashboard}
-          editingReading={editingReading}
+          editingReading={null}
           onCancelEdit={handleCancelEdit}
         />
 
 
+        {/* Recent Readings */}
         <section className="dashboard-readings">
           <h2>Recent Readings</h2>
 
@@ -326,25 +351,48 @@ const Dashboard = () => {
           {!loading && !error && readings.length > 0 && (
             <div className="readings-list">
               {readings.map((reading) => (
-                <div className="reading-item" key={reading.id}>
-                  <div>
-                    <h3>{reading.time_slot}</h3>
-                    <p>{String(reading.reading_date).slice(0, 10)}</p>
-                  </div>
+                <div
+                  className={
+                    editingReading?.id === reading.id
+                      ? "reading-edit-container"
+                      : "reading-item"
+                  }
+                  key={reading.id}
+                >
+                  {editingReading?.id === reading.id ? (
+                    <ReadingForm
+                      onReadingAdded={refreshDashboard}
+                      editingReading={editingReading}
+                      onCancelEdit={handleCancelEdit}
+                    />
+                  ) : (
+                    <>
+                      <div>
+                        <h3>{reading.time_slot}</h3>
+                        <p>
+                          {String(reading.reading_date).slice(0, 10)}
+                        </p>
+                      </div>
 
-                  <div className="reading-actions">
-                    <strong>{reading.value} mg/dL</strong>
+                      <div className="reading-actions">
+                        <strong>{reading.value} mg/dL</strong>
 
-                    <button type="button" onClick={() => handleEdit(reading)}>
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(reading.id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(reading)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(reading.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>

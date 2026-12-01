@@ -122,7 +122,7 @@ const ReadingForm = ({ onReadingAdded, editingReading, onCancelEdit }) => {
   };
 
   return (
-    <section className="reading-form-section">
+    <section className="reading-form-section" id="reading-form">
       <h2>{editingReading ? "Edit Glucose Reading" : "Add Glucose Reading"}</h2>
 
       <form onSubmit={handleSubmit} className="reading-form">
