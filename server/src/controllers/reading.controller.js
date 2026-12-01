@@ -1,4 +1,8 @@
 import { pool } from "../config/db.js";
+import {
+  validateReadingInput,
+  isValidDate,
+} from "../utils/reading.validation.controller.js";
 
 const ALLOWED_TIME_SLOTS = [
   "Morning",
@@ -9,6 +13,14 @@ const ALLOWED_TIME_SLOTS = [
 
 export const createReading = async (req, res) => {
   try {
+    const validationError = validateReadingInput(req.body);
+
+    if (validationError) {
+      return res.status(400).json({
+        success: false,
+        message: validationError,
+      });
+    }
     const { reading_date, time_slot, value } = req.body;
 
     // 1. Validate required fields
@@ -165,6 +177,12 @@ export const getReadings = async (req, res) => {
 
 export const updateReading = async (req, res) => {
   try {
+    if (!isValidDate(date)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid date in YYYY-MM-DD format.",
+      });
+    }
     const { id } = req.params;
     const { reading_date, time_slot, value } = req.body;
 
