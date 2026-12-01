@@ -43,3 +43,35 @@ export const authenticateUser = (req, res, next) => {
     });
   }
 };
+
+export const checkSession = (req, res, next) => {
+  try {
+    const secret = process.env.JWT_SECRET;
+
+    if (!secret) {
+      return res.status(500).json({
+        success: false,
+        message: "Authentication service is not configured.",
+      });
+    }
+
+    const token = req.cookies?.token;
+
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    const decoded = jwt.verify(token, secret);
+
+    req.user = decoded.userId
+      ? { id: decoded.userId }
+      : null;
+
+    next();
+  } catch (error) {
+    // An expired or invalid session means the user is logged out.
+    req.user = null;
+    next();
+  }
+};

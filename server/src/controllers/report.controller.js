@@ -4,13 +4,14 @@ import { isValidDate } from "../utils/reading.validation.js";
 
 export const getDailyReport = async (req, res) => {
   try {
+    const { date } = req.query;
+    
     if (!isValidDate(date)) {
       return res.status(400).json({
         success: false,
         message: "Please provide a valid date in YYYY-MM-DD format.",
       });
     }
-    const { date } = req.query;
 
     // Validate the selected date
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -92,13 +93,13 @@ export const getDailyReport = async (req, res) => {
 
 export const getMonthToDateReport = async (req, res) => {
   try {
+    const { date } = req.query;
     if (!isValidDate(date)) {
       return res.status(400).json({
         success: false,
         message: "Please provide a valid date in YYYY-MM-DD format.",
       });
     }
-    const { date } = req.query;
 
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return res.status(400).json({
@@ -163,13 +164,13 @@ export const getMonthToDateReport = async (req, res) => {
 
 export const getMonthlyReport = async (req, res) => {
   try {
+    const { date } = req.query;
     if (!isValidDate(date)) {
       return res.status(400).json({
         success: false,
         message: "Please provide a valid date in YYYY-MM-DD format.",
       });
     }
-    const { date } = req.query;
 
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return res.status(400).json({

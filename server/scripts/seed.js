@@ -25,6 +25,10 @@ const getDate = (monthOffset, day) => {
   );
 };
 
+const getCurrentMonthDate = (day) => {
+  return getDate(0, Math.min(day, new Date().getDate()));
+};
+
 const seedDatabase = async () => {
   try {
     console.log("Starting database seeding...");
@@ -48,22 +52,14 @@ const seedDatabase = async () => {
     // Sample readings from the current and previous months.
     const readings = [
       // Current month
-      [getDate(0, 1), "Morning", 105],
-      [getDate(0, 1), "After breakfast", 142],
-      [getDate(0, 5), "Morning", 98],
-      [getDate(0, 5), "After lunch", 156],
-      [getDate(0, 12), "Morning", 110],
-      [getDate(0, 12), "After dinner", 148],
+      [getCurrentMonthDate(1), "Morning", 105],
+      [getCurrentMonthDate(1), "After breakfast", 142],
+      [getCurrentMonthDate(5), "Morning", 98],
+      [getCurrentMonthDate(5), "After lunch", 156],
+      [getCurrentMonthDate(12), "Morning", 110],
+      [getCurrentMonthDate(12), "After dinner", 148],
       [formatDate(new Date()), "Morning", 102],
       [formatDate(new Date()), "After breakfast", 135],
-
-      // Previous month
-      [getDate(-1, 5), "Morning", 108],
-      [getDate(-1, 5), "After breakfast", 145],
-      [getDate(-1, 15), "Morning", 95],
-      [getDate(-1, 15), "After lunch", 160],
-      [getDate(-1, 25), "Morning", 112],
-      [getDate(-1, 25), "After dinner", 150],
     ];
 
     let insertedCount = 0;
