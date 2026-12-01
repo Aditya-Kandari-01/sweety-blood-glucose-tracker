@@ -92,10 +92,6 @@ const Dashboard = () => {
 
   const handleEdit = (reading) => {
     setEditingReading(reading);
-    document.getElementById("reading-form")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
   };
 
   const handleAddReading = () => {
@@ -129,6 +125,16 @@ const Dashboard = () => {
       setError(error.message);
     }
   };
+  useEffect(() => {
+    if (!editingReading) return;
+
+    document
+      .getElementById("editing-reading-form")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+  }, [editingReading]);
 
   useEffect(() => {
     fetchReadings();
@@ -352,6 +358,11 @@ const Dashboard = () => {
             <div className="readings-list">
               {readings.map((reading) => (
                 <div
+                  id={
+                    editingReading?.id === reading.id
+                      ? "editing-reading-form"
+                      : undefined
+                  }
                   className={
                     editingReading?.id === reading.id
                       ? "reading-edit-container"

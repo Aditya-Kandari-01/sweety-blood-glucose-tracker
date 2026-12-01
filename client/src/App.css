@@ -296,26 +296,35 @@
    DAILY STATISTICS
 ======================================== */
 
+
+/* ========================================
+   DAILY STATISTICS
+======================================== */
+
 .statistics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 17px;
-  margin-top: 24px;
+  margin-top: 25px;
 }
 
 .stat-card {
   position: relative;
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
-  padding: 23px;
+  padding: 22px 21px;
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 15px;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-md);
 }
 
@@ -324,23 +333,61 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 3px;
+  height: 4px;
   background: var(--primary);
   content: "";
 }
 
+/* Highest */
+.stat-card:nth-child(1)::before {
+  background: #e59a42;
+}
+
+.stat-card:nth-child(1) {
+  background: linear-gradient(145deg, #ffffff 65%, #fffaf2);
+}
+
+/* Lowest */
+.stat-card:nth-child(2)::before {
+  background: #269b70;
+}
+
+.stat-card:nth-child(2) {
+  background: linear-gradient(145deg, #ffffff 65%, #f1faf5);
+}
+
+/* Average */
+.stat-card:nth-child(3)::before {
+  background: #4389c9;
+}
+
+.stat-card:nth-child(3) {
+  background: linear-gradient(145deg, #ffffff 65%, #f3f8fd);
+}
+
+/* Total Readings */
+.stat-card:nth-child(4)::before {
+  background: #8b79c9;
+}
+
+.stat-card:nth-child(4) {
+  background: linear-gradient(145deg, #ffffff 65%, #f7f5fd);
+}
+
 .stat-card h3 {
-  margin-bottom: 15px;
+  margin-bottom: 18px;
   color: var(--text-secondary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: 0.1px;
 }
 
 .stat-card p {
   color: var(--text-primary);
-  font-size: 28px;
+  font-size: 31px;
   font-weight: 750;
-  letter-spacing: -0.7px;
+  line-height: 1.2;
+  letter-spacing: -1px;
 }
 
 .stat-card p span {
@@ -349,6 +396,33 @@
   font-weight: 500;
   letter-spacing: 0;
 }
+
+@media (max-width: 900px) {
+  .statistics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .statistics-grid {
+    gap: 11px;
+  }
+
+  .stat-card {
+    min-height: 125px;
+    padding: 17px 14px;
+  }
+
+  .stat-card h3 {
+    margin-bottom: 14px;
+    font-size: 12px;
+  }
+
+  .stat-card p {
+    font-size: 25px;
+  }
+}
+
 
 /* ========================================
    DAILY READINGS
@@ -374,12 +448,14 @@
    MONTHLY REPORTS
 ======================================== */
 
+
 .monthly-reports {
-  margin-top: 32px;
+  margin-top: 34px;
+  margin-bottom: 32px;
 }
 
 .monthly-reports > h2 {
-  margin-bottom: 18px;
+  margin-bottom: 19px;
 }
 
 .monthly-reports-grid {
@@ -389,72 +465,111 @@
 }
 
 .monthly-report-card {
+  position: relative;
+  overflow: hidden;
   padding: 25px;
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.2s;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .monthly-report-card:hover {
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
 }
 
+.monthly-report-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--primary);
+  content: "";
+}
+
+.monthly-report-card:nth-child(2)::before {
+  background: #8b79c9;
+}
+
 .monthly-report-card h3 {
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: -0.3px;
 }
 
 .monthly-report-card > p {
-  margin-bottom: 18px;
+  display: inline-block;
+  padding: 6px 10px;
+  margin-bottom: 20px;
   color: var(--text-secondary);
+  background: #f3f8f5;
+  border-radius: 7px;
   font-size: 12px;
+  font-weight: 500;
 }
 
 .monthly-stat {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0;
+  gap: 15px;
+  padding: 15px 0;
   border-bottom: 1px solid #edf2ee;
 }
 
 .monthly-stat:last-child {
+  padding-bottom: 2px;
   border-bottom: none;
 }
 
 .monthly-stat span {
   color: var(--text-secondary);
   font-size: 13px;
+  font-weight: 500;
 }
 
 .monthly-stat strong {
   color: var(--text-primary);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 750;
+  text-align: right;
+  white-space: nowrap;
 }
+
+
 
 /* ========================================
    READING FORM
 ======================================== */
 
 .reading-form-section {
-  margin-top: 30px;
+  margin-top: 32px;
+  padding: 29px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: var(--shadow-sm);
 }
 
 .reading-form-section h2 {
-  margin-bottom: 22px;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
 }
 
 .reading-form {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  gap: 20px;
+  gap: 21px;
+  margin-top: 23px;
 }
 
 .form-group {
@@ -466,36 +581,56 @@
 .form-group label {
   color: var(--text-primary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
   min-width: 0;
-  padding: 12px 13px;
+  padding: 13px 14px;
   color: var(--text-primary);
-  background: #fbfdfb;
+  background: #f9fcfa;
   border: 1px solid #dce7df;
-  border-radius: 9px;
+  border-radius: 10px;
+  font-family: inherit;
   font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+  border-color: #b8d8c4;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.1);
 }
 
 .reading-form button {
   width: fit-content;
-  padding: 12px 22px;
-  color: white;
+  min-width: 145px;
+  padding: 13px 23px;
+  color: #ffffff;
   background: var(--primary);
-  border: none;
-  border-radius: 9px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  transition: background 0.2s, transform 0.2s;
+  font-weight: 650;
+  transition: background 0.2s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .reading-form button:hover {
   background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(22, 132, 91, 0.16);
   transform: translateY(-1px);
 }
 
@@ -503,16 +638,20 @@
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
 .reading-form button + button {
   margin-left: 8px;
   color: var(--text-primary);
   background: #edf2ee;
+  border-color: #edf2ee;
 }
 
 .reading-form button + button:hover {
   background: #e0e9e2;
+  border-color: #e0e9e2;
+  box-shadow: none;
 }
 
 .reading-form .error-message,
@@ -520,22 +659,53 @@
   grid-column: 1 / -1;
 }
 
+@media (max-width: 900px) {
+  .reading-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .reading-form-section {
+    padding: 22px 18px;
+  }
+
+  .reading-form {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .reading-form button {
+    width: 100%;
+  }
+
+  .reading-form button + button {
+    margin-left: 0;
+  }
+}
+
 /* ========================================
    READING HISTORY
 ======================================== */
 
 .dashboard-readings {
-  margin-top: 30px;
+  margin-top: 32px;
 }
 
 .dashboard-readings > h2 {
   margin-bottom: 22px;
 }
 
+.dashboard-readings > p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .readings-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
 }
 
 .reading-item {
@@ -543,20 +713,23 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 17px 19px;
+  padding: 18px 20px;
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 11px;
-  transition: background 0.2s, border-color 0.2s;
+  border-radius: 12px;
+  transition: transform 0.2s ease, background 0.2s ease,
+    border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .reading-item:hover {
   background: #fbfefc;
   border-color: #cfe5d6;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 .reading-item h3 {
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 650;
@@ -580,22 +753,22 @@
 .reading-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .reading-actions button {
-  padding: 8px 13px;
+  padding: 8px 14px;
   color: var(--primary);
   background: var(--primary-light);
   border: 1px solid #d7eddf;
-  border-radius: 7px;
+  border-radius: 8px;
   font-size: 12px;
-  font-weight: 600;
-  transition: all 0.2s;
+  font-weight: 650;
+  transition: all 0.2s ease;
 }
 
 .reading-actions button:hover {
-  color: white;
+  color: #ffffff;
   background: var(--primary);
   border-color: var(--primary);
 }
@@ -607,9 +780,34 @@
 }
 
 .reading-actions button:last-child:hover {
-  color: white;
+  color: #ffffff;
   background: var(--danger);
   border-color: var(--danger);
+}
+
+/* Inline reading editor */
+
+@media (max-width: 650px) {
+  .reading-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .reading-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .reading-actions > strong {
+    margin-right: auto;
+  }
+
+}
+
+@media (max-width: 480px) {
+  .reading-actions button {
+    padding: 8px 11px;
+  }
 }
 
 /* ========================================
@@ -735,58 +933,65 @@
 }
 
 
-.editing-reading-item {
-  display: block;
-  padding: 20px;
-}
+/* ========================================
+   INLINE READING EDITOR
+======================================== */
 
-.editing-reading-item .reading-form-section {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: none;
-  box-shadow: none;
-  background: transparent;
-}
 
-/* Recent Readings Header */
-
-.readings-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.readings-header h2 {
-  margin: 0;
-}
-
-.add-reading-button {
-  padding: 11px 18px;
-  color: #ffffff;
-  background: #16845b;
-  border: none;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.add-reading-button:hover {
-  background: #116b49;
-  transform: translateY(-1px);
-}
-
+.reading-edit-container,
 .reading-form-section {
   scroll-margin-top: 100px;
 }
 
-@media (max-width: 480px) {
-  .readings-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+
+/* ========================================
+   UI POLISH
+======================================== */
+
+/* Smoother interactions */
+button,
+input,
+select {
+  font-family: inherit;
 }
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(22, 132, 91, 0.2);
+  outline-offset: 2px;
+}
+
+/* More consistent section spacing */
+.monthly-reports {
+  margin-bottom: 30px;
+}
+
+/* Better card hover effects */
+.dashboard-overview,
+.dashboard-readings,
+.reading-form-section,
+.monthly-report-card {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Reading history hover */
+.reading-item {
+  transition: all 0.2s ease;
+}
+
+.reading-item:hover {
+  transform: translateY(-1px);
+}
+
+
+/* Disabled buttons */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+

@@ -1,8 +1,5 @@
 import { pool } from "../config/db.js";
-import {
-  validateReadingInput,
-  isValidDate,
-} from "../utils/reading.validation.js";
+import { validateReadingInput } from "../utils/reading.validation.js";
 
 const ALLOWED_TIME_SLOTS = [
   "Morning",
@@ -11,6 +8,7 @@ const ALLOWED_TIME_SLOTS = [
   "After dinner",
 ];
 
+// CREATE READING
 export const createReading = async (req, res) => {
   try {
     const validationError = validateReadingInput(req.body);
@@ -21,49 +19,10 @@ export const createReading = async (req, res) => {
         message: validationError,
       });
     }
+
     const { reading_date, time_slot, value } = req.body;
 
-    // 1. Validate required fields
-    if (!reading_date || !time_slot || value === undefined || value === null) {
-      return res.status(400).json({
-        success: false,
-        message: "Reading date, time slot and value are required.",
-      });
-    }
-
-    // 2. Validate date format and actual calendar date
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-    const parsedDate = new Date(`${reading_date}T00:00:00.000Z`);
-
-    if (
-      typeof reading_date !== "string" ||
-      !datePattern.test(reading_date) ||
-      Number.isNaN(parsedDate.getTime()) ||
-      parsedDate.toISOString().slice(0, 10) !== reading_date
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid date in YYYY-MM-DD format.",
-      });
-    }
-
-    // 3. Validate time slot
-    if (!ALLOWED_TIME_SLOTS.includes(time_slot)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid time slot.",
-      });
-    }
-
-    // 4. Validate glucose value
-    if (!Number.isInteger(value) || value < 40 || value > 600) {
-      return res.status(400).json({
-        success: false,
-        message: "Glucose value must be an integer between 40 and 600.",
-      });
-    }
-
-    // 5. Reject future dates
+    // Reject future dates
     const dateCheck = await pool.query(
       "SELECT $1::date > CURRENT_DATE AS is_future",
       [reading_date]
@@ -76,7 +35,7 @@ export const createReading = async (req, res) => {
       });
     }
 
-    // 6. Insert reading for the authenticated user
+    // Insert reading for authenticated user
     const result = await pool.query(
       `INSERT INTO glucose_readings
         (user_id, reading_date, time_slot, value)
@@ -91,7 +50,6 @@ export const createReading = async (req, res) => {
       reading: result.rows[0],
     });
   } catch (error) {
-    // Unique constraint: one reading per slot per day per user
     if (error.code === "23505") {
       return res.status(409).json({
         success: false,
@@ -108,7 +66,7 @@ export const createReading = async (req, res) => {
   }
 };
 
-
+// GET READINGS
 export const getReadings = async (req, res) => {
   try {
     const { date } = req.query;
@@ -174,59 +132,23 @@ export const getReadings = async (req, res) => {
   }
 };
 
-
+// UPDATE READING
 export const updateReading = async (req, res) => {
   try {
-    if (!isValidDate(date)) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid date in YYYY-MM-DD format.",
-      });
-    }
     const { id } = req.params;
     const { reading_date, time_slot, value } = req.body;
 
-    // 1. Validate required fields
-    if (!reading_date || !time_slot || value === undefined || value === null) {
+    // Validate input
+    const validationError = validateReadingInput(req.body);
+
+    if (validationError) {
       return res.status(400).json({
         success: false,
-        message: "Reading date, time slot and value are required.",
+        message: validationError,
       });
     }
 
-    // 2. Validate date
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-    const parsedDate = new Date(`${reading_date}T00:00:00.000Z`);
-
-    if (
-      typeof reading_date !== "string" ||
-      !datePattern.test(reading_date) ||
-      Number.isNaN(parsedDate.getTime()) ||
-      parsedDate.toISOString().slice(0, 10) !== reading_date
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid date in YYYY-MM-DD format.",
-      });
-    }
-
-    // 3. Validate time slot
-    if (!ALLOWED_TIME_SLOTS.includes(time_slot)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid time slot.",
-      });
-    }
-
-    // 4. Validate glucose value
-    if (!Number.isInteger(value) || value < 40 || value > 600) {
-      return res.status(400).json({
-        success: false,
-        message: "Glucose value must be an integer between 40 and 600.",
-      });
-    }
-
-    // 5. Reject future dates
+    // Validate future date
     const dateCheck = await pool.query(
       "SELECT $1::date > CURRENT_DATE AS is_future",
       [reading_date]
@@ -239,21 +161,21 @@ export const updateReading = async (req, res) => {
       });
     }
 
-    // 6. Update only the authenticated user's reading
+    // Update only the authenticated user's reading
     const result = await pool.query(
       `UPDATE glucose_readings
-      SET reading_date = $1,
-          time_slot = $2,
-          value = $3,
-          updated_at = CURRENT_TIMESTAMP
-      WHERE id = $4 AND user_id = $5
-      RETURNING
-        id,
-        TO_CHAR(reading_date, 'YYYY-MM-DD') AS reading_date,
-        time_slot,
-        value,
-        created_at,
-        updated_at`,
+       SET reading_date = $1,
+           time_slot = $2,
+           value = $3,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $4 AND user_id = $5
+       RETURNING
+         id,
+         TO_CHAR(reading_date, 'YYYY-MM-DD') AS reading_date,
+         time_slot,
+         value,
+         created_at,
+         updated_at`,
       [reading_date, time_slot, value, id, req.user.id]
     );
 
@@ -270,7 +192,6 @@ export const updateReading = async (req, res) => {
       reading: result.rows[0],
     });
   } catch (error) {
-    // Duplicate date and time slot
     if (error.code === "23505") {
       return res.status(409).json({
         success: false,
@@ -287,6 +208,7 @@ export const updateReading = async (req, res) => {
   }
 };
 
+// DELETE READING
 export const deleteReading = async (req, res) => {
   try {
     const { id } = req.params;
