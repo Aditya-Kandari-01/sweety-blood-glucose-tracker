@@ -1,6 +1,6 @@
 import { pool } from "../config/db.js";
 import { isValidDate } from "../utils/reading.validation.js";
-import { isValidDate } from "../utils/reading.validation.js";
+
 
 export const getDailyReport = async (req, res) => {
   try {

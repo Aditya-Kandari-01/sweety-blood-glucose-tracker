@@ -2,7 +2,7 @@ import { pool } from "../config/db.js";
 import {
   validateReadingInput,
   isValidDate,
-} from "../utils/reading.validation.controller.js";
+} from "../utils/reading.validation.js";
 
 const ALLOWED_TIME_SLOTS = [
   "Morning",
