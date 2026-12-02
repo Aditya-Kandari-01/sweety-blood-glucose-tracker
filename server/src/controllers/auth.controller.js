@@ -22,6 +22,10 @@ export const registerUser = async (req, res) => {
       });
     }
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // 2. Normalize user input
+    
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
     if (!emailPattern.test(normalizedEmail)) {
       return res.status(400).json({
@@ -30,9 +34,6 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    // 2. Normalize user input
-    const normalizedName = name.trim();
-    const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedName || !normalizedEmail) {
       return res.status(400).json({
@@ -182,7 +183,7 @@ export const loginUser = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000,
     });
 
